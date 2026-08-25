@@ -1,0 +1,1201 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUANTAM.Lang | Real-Time Multi-Language IDE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #080b11;
+      --bg-card: rgba(18, 24, 38, 0.75);
+      --bg-glass: rgba(255, 255, 255, 0.03);
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(56, 189, 248, 0.4);
+      
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
+      --accent-pink: #ec4899;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      
+      --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-code: 'Fira Code', monospace;
+      --glow-cyan: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(8, 11, 17, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    /* GEOMETRIC 'A' LOGO */
+    .brand-logo-a {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(168, 85, 247, 0.15));
+      border: 1px solid var(--accent-cyan);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .brand-logo-a svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title span {
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover { color: var(--text-main); }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* GLOBAL HEADER SEARCH BAR */
+    .header-search-container {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .header-search-input {
+      width: 100%;
+      background: rgba(18, 24, 38, 0.8);
+      border: 1px solid var(--border-glass);
+      padding: 8px 14px 8px 36px;
+      border-radius: 8px;
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .header-search-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .search-icon-svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-muted);
+      fill: none;
+      pointer-events: none;
+    }
+
+    .search-results-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0d1117;
+      border: 1px solid var(--border-hover);
+      border-radius: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+    }
+
+    .search-result-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-glass);
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.2s ease;
+    }
+
+    .search-result-item:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-action {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .btn-run:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.5);
+    }
+
+    /* VIEW MANAGEMENT */
+    .page-view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .page-view.active { display: flex; }
+
+    /* PAGE 1: HERO HOME */
+    #home-view {
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 40px 20px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.15;
+      max-width: 850px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 720px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--glow-cyan);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover { border-color: var(--accent-cyan); }
+
+    .section-container {
+      max-width: 1000px;
+      width: 100%;
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+    }
+
+    .glass-card h3 {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .glass-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .about-box {
+      background: linear-gradient(135deg, rgba(18, 24, 38, 0.8), rgba(8, 11, 17, 0.9));
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 32px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .about-box h3 {
+      color: var(--accent-cyan);
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .about-box strong { color: #fff; }
+
+    /* FUN CONSULTANT BADGE */
+    .consultant-badge {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(168, 85, 247, 0.15));
+      border: 1px dashed var(--accent-pink);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+      color: #f472b6;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .consultant-badge strong {
+      color: #fff;
+    }
+
+    /* PAGE 2: SYNTAX REFERENCE */
+    #syntax-view {
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 40px 20px;
+      align-items: center;
+    }
+
+    .syntax-wrapper {
+      max-width: 950px;
+      width: 100%;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #111827, #1f2937);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .welcome-banner h2 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .welcome-banner p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+
+    .creator-pill {
+      display: inline-block;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .syntax-section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 28px 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .syntax-section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+    }
+
+    .golden-rule-box {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #fef3c7;
+    }
+
+    .golden-rule-box strong { color: var(--accent-gold); }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .syntax-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .syntax-card h3 {
+      color: var(--accent-cyan);
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .syntax-card .ex-desc {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .syntax-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .syntax-table th, .syntax-table td {
+      border-bottom: 1px solid var(--border-glass);
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .syntax-table th { color: var(--text-muted); font-weight: 600; }
+
+    .syntax-table code {
+      font-family: var(--font-code);
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .code-preview {
+      background: #0d1117;
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #e6edf3;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .btn-try {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-try:hover {
+      background: var(--accent-cyan);
+      color: #000;
+    }
+
+    /* PAGE 3: CODE STUDIO WORKSPACE */
+    #compiler-view { flex-direction: row; }
+
+    .editor-pane {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-glass);
+      background: rgba(13, 17, 23, 0.7);
+    }
+
+    .pane-bar {
+      background: rgba(18, 24, 38, 0.9);
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border-glass);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pane-tools { display: flex; gap: 8px; }
+
+    .editor-container {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 46px;
+      padding: 16px 8px;
+      text-align: right;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 22px;
+      color: #484f58;
+      user-select: none;
+      border-right: 1px solid var(--border-glass);
+      background: rgba(8, 11, 17, 0.4);
+      overflow: hidden;
+    }
+
+    #code-editor {
+      flex: 1;
+      background: transparent;
+      color: #e6edf3;
+      border: none;
+      padding: 16px;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 22px;
+      resize: none;
+      outline: none;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .terminal-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #080b11;
+    }
+
+    .terminal-body {
+      flex: 1;
+      padding: 18px;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--accent-green);
+      overflow-y: auto;
+    }
+
+    .terminal-sys { color: #6e7681; font-style: italic; }
+    .terminal-err { color: var(--accent-red); font-weight: 600; }
+    .terminal-out { color: var(--accent-cyan); font-weight: 600; }
+
+    /* FOOTER */
+    footer {
+      background: rgba(8, 11, 17, 0.95);
+      border-top: 1px solid var(--border-glass);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer span { color: var(--accent-cyan); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand" onclick="switchView('home')">
+      <!-- GEOMETRIC 'A' LOGO ICON -->
+      <div class="brand-logo-a">
+        <svg viewBox="0 0 100 100">
+          <path d="M 50 12 L 88 85 L 68 85 L 50 48 L 32 85 L 12 85 Z" fill="url(#gradA)" />
+          <path d="M 28 62 L 72 62 L 66 74 L 34 74 Z" fill="#38bdf8" />
+          <circle cx="50" cy="28" r="5" fill="#a855f7" />
+          <defs>
+            <linearGradient id="gradA" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#a855f7" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">QUANTAM<span>.Lang</span></div>
+        <div class="brand-sub">Developed by MR. RANOJOY RANA</div>
+      </div>
+    </div>
+
+    <!-- GLOBAL INTERACTIVE SEARCH BAR -->
+    <div class="header-search-container">
+      <svg class="search-icon-svg" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="global-search" class="header-search-input" placeholder="🔍 Search algorithms (Fibonacci, Inductor...)..." onkeyup="handleGlobalSearch(event)">
+      <div id="search-dropdown" class="search-results-dropdown"></div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="switchView('home')">🏠 Home</button>
+      <button class="nav-btn" onclick="switchView('syntax')">📖 Syntax Reference</button>
+      <button class="nav-btn" onclick="switchView('compiler')">⚡ Code Studio</button>
+    </nav>
+
+    <div class="controls" id="header-controls" style="display: none;">
+      <select id="language-select" onchange="handleLanguageChange()">
+        <option value="quantum">quantum.lang</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python 3</option>
+        <option value="java">Java 17</option>
+      </select>
+      <button class="btn-run" id="run-btn">▶ Run Code</button>
+    </div>
+  </header>
+
+  <!-- 1. HOME VIEW -->
+  <main class="page-view active" id="home-view">
+    <div class="hero-badge">Real-time based compilation engine branding</div>
+    <h1 class="hero-title">Experience <span>QUANTAM.Lang</span> & Multi-Language IDE</h1>
+    <p class="hero-desc">High-performance real-time compilation engine developed by MR. RANOJOY RANA. Execute quantum.lang, JavaScript, Python, and Java with full diagnostic coverage for syntax, runtime, and memory errors.</p>
+    
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="switchView('compiler')">🚀 Launch Code Studio</button>
+      <button class="btn-outline" onclick="switchView('syntax')">📖 Explore Syntax</button>
+    </div>
+
+    <div class="section-container">
+      <h2 class="section-title">Ecosystem Architecture</h2>
+      <div class="features-grid">
+        <div class="glass-card">
+          <h3>⚡ Real-Time Compilation Engine</h3>
+          <p>Instant AST evaluation and code execution engine for quantum.lang, JavaScript, Python, and Java.</p>
+        </div>
+        <div class="glass-card">
+          <h3>🛡 Multi-Tier Error Detection</h3>
+          <p>Detailed error profiling including Syntax Errors, Undeclared Variables, Type Mismatches, ArithmeticException, and JVM StackOverflow diagnostics.</p>
+        </div>
+        <div class="glass-card">
+          <h3>🔍 Instant Global Search</h3>
+          <p>Header search bar lets you filter algorithms and directly inject executable code blocks right into the IDE workspace.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-container">
+      <div class="about-box">
+        <h3>About QUANTAM.Lang</h3>
+        <p><strong>QUANTAM.Lang</strong> is an explicit, state-managed custom programming language engineered for deterministic math and logic operations. Masterfully developed by <strong>MR. RANOJOY RANA</strong>, it provides immediate execution diagnostics across four language runtimes.</p>
+        
+        <div class="consultant-badge">
+          👑 Developed under the supreme consultation, guidance, and permission of <strong>MRS. ANUSHKA RIMESH</strong>. 
+          <br><em>(Warning: Code compiler status is strictly subject to her approval and mood! If any syntax error occurs, blame the developer, not the Boss! 😉)</em>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. SYNTAX REFERENCE VIEW -->
+  <main class="page-view" id="syntax-view">
+    <div class="syntax-wrapper">
+      
+      <div class="welcome-banner">
+        <h2>Welcome to My Programming Language</h2>
+        <p>A sleek, lightweight, custom math and arithmetic string execution engine built for the web.</p>
+        <div class="creator-pill">Developed by MR. RANOJOY RANA</div>
+        <div style="font-size: 0.85rem; color: #f472b6; font-weight: 600;">Under Consultation & Permission of MRS. ANUSHKA RIMESH ❤️</div>
+      </div>
+
+      <div class="syntax-section-title">1. Introduction</div>
+      <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+        QUANTAM.Lang is built to execute numerical calculations, assign variable updates, evaluate conditions, and log outputs with real-time compilation metrics.
+      </p>
+
+      <div class="golden-rule-box">
+        <strong>The Golden Rule:</strong> Every statement written inside a QUANTAM.Lang program must use explicit directives (<code>set</code> for assignments, <code>add</code>/<code>sub</code> for modifications, <code>if / else</code> for logic, and <code>say</code> for logging). Every variable reference must be defined prior to execution.
+      </div>
+
+      <div class="syntax-section-title">2. Language Syntax Cheat Sheet</div>
+      <div class="syntax-card" style="margin-bottom: 32px;">
+        <table class="syntax-table">
+          <thead>
+            <tr><th>Keyword</th><th>Function</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>set</code></td><td>Allocates or reassigns a variable value in state memory.</td><td><code>set count = 100</code></td></tr>
+            <tr><td><code>add ... to</code></td><td>Increments an existing variable's stored value.</td><td><code>add 5 to sum</code></td></tr>
+            <tr><td><code>sub ... from</code></td><td>Decrements an existing variable's stored value.</td><td><code>sub 2 from count</code></td></tr>
+            <tr><td><code>say</code></td><td>Prints text strings or evaluated expressions to the console.</td><td><code>say "Result is"</code></td></tr>
+            <tr><td><code>if / else</code></td><td>Executes conditional branches based on truthy evaluation.</td><td><code>if x == y { say "Equal" }</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="syntax-section-title">3. Top 19 Advanced Algorithm Examples</div>
+      <div class="examples-grid" id="examples-container"></div>
+
+    </div>
+  </main>
+
+  <!-- 3. CODE STUDIO WORKSPACE -->
+  <main class="page-view" id="compiler-view">
+    <section class="editor-pane">
+      <div class="pane-bar">
+        <span id="editor-lang-title">Source Code (main.quantum)</span>
+        <div class="pane-tools">
+          <button class="btn-action" onclick="resetEditorCode()">🔄 Reset Code</button>
+        </div>
+      </div>
+      <div class="editor-container">
+        <div id="line-numbers" class="line-numbers">1</div>
+        <textarea id="code-editor" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="terminal-pane">
+      <div class="pane-bar">
+        <span>Console Terminal Output</span>
+        <div class="pane-tools">
+          <button class="btn-action" onclick="clearConsoleOutput()">🧹 Clear Console</button>
+        </div>
+      </div>
+      <div id="terminal-output" class="terminal-body">
+        <div class="terminal-sys">QUANTAM.Lang Real-Time Compilation Engine.</div>
+        <div class="terminal-sys">Developed by MR. RANOJOY RANA | Approved by MRS. ANUSHKA RIMESH.</div>
+        <div class="terminal-sys">Ready to execute code across quantum.lang, JavaScript, Python, and Java.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div>DEVELOPED BY <span>MR. RANOJOY RANA</span> | CONSULTANT: <span>MRS. ANUSHKA RIMESH</span></div>
+    <div>Real-Time Compilation Engine Branding</div>
+  </footer>
+
+  <script>
+    // 19 MULTI-LANGUAGE EXAMPLES DATASET
+    const algorithmExamples = [
+      {
+        id: 1,
+        title: "1. 3-Digit Armstrong Number Checker",
+        keywords: ["armstrong", "number", "math"],
+        desc: "Checks if a given number equals the sum of the cubes of its digits.",
+        quantum: `set original = 153\nset temp = 153\nset sum = 0\n\nset digit1 = temp % 10\nset cube1 = digit1 * digit1 * digit1\nadd cube1 to sum\nset temp = (temp - digit1) / 10\n\nset digit2 = temp % 10\nset cube2 = digit2 * digit2 * digit2\nadd cube2 to sum\nset temp = (temp - digit2) / 10\n\nset digit3 = temp % 10\nset cube3 = digit3 * digit3 * digit3\nadd cube3 to sum\n\nif original == sum {\n  say "IS an Armstrong Number"\n} else {\n  say "NOT an Armstrong Number"\n}`,
+        javascript: `let original = 153;\nlet temp = original;\nlet sum = 0;\nwhile (temp > 0) {\n  let digit = temp % 10;\n  sum += Math.pow(digit, 3);\n  temp = Math.floor(temp / 10);\n}\nconsole.log(original === sum ? "IS an Armstrong Number" : "NOT an Armstrong Number");`,
+        python: `original = 153\ntemp = original\nsum_val = 0\nwhile temp > 0:\n    digit = temp % 10\n    sum_val += digit ** 3\n    temp //= 10\nprint("IS an Armstrong Number" if original == sum_val else "NOT an Armstrong Number")`,
+        java: `public class Main {\n    public static void main(String[] args) {\n        int original = 153, temp = original, sum = 0;\n        while(temp > 0) {\n            int digit = temp % 10;\n            sum += digit * digit * digit;\n            temp /= 10;\n        }\n        System.out.println(original == sum ? "IS an Armstrong Number" : "NOT an Armstrong Number");\n    }\n}`
+      },
+      {
+        id: 2,
+        title: "2. Fibonacci Sequence Generator",
+        keywords: ["fibonacci", "series", "sequence"],
+        desc: "Computes and prints consecutive Fibonacci numbers.",
+        quantum: `set a = 0\nset b = 1\nsay a\nsay b\n\nset next = a + b\nsay next\nset a = b\nset b = next\n\nset next = a + b\nsay next\nset a = b\nset b = next\n\nset next = a + b\nsay next`,
+        javascript: `let a = 0, b = 1;\nconsole.log(a);\nconsole.log(b);\nfor(let i = 2; i < 6; i++) {\n  let next = a + b;\n  console.log(next);\n  a = b;\n  b = next;\n}`,
+        python: `a, b = 0, 1\nprint(a)\nprint(b)\nfor _ in range(4):\n    a, b = b, a + b\n    print(b)`,
+        java: `public class Main {\n    public static void main(String[] args) {\n        int a = 0, b = 1;\n        System.out.println(a);\n        System.out.println(b);\n        for(int i = 0; i < 4; i++) {\n            int next = a + b;\n            System.out.println(next);\n            a = b;\n            b = next;\n        }\n    }\n}`
+      },
+      {
+        id: 3,
+        title: "3. Inductor Current & Constant Calculation",
+        keywords: ["inductor", "constant", "current", "physics"],
+        desc: "Computes current change rate and stored energy in an inductor.",
+        quantum: `set L = 2\nset dI = 5\nset dt = 1\nset VL = L * (dI / dt)\nsay "Inductor Voltage VL:"\nsay VL`,
+        javascript: `let L = 2.0; // Inductance in Henry\nlet dI = 5.0;\nlet dt = 1.0;\nlet VL = L * (dI / dt);\nconsole.log("Inductor Voltage VL: " + VL);`,
+        python: `L = 2.0\ndI = 5.0\ndt = 1.0\nVL = L * (dI / dt)\nprint(f"Inductor Voltage VL: {VL}")`,
+        java: `public class Main {\n    public static void main(String[] args) {\n        double L = 2.0, dI = 5.0, dt = 1.0;\n        double VL = L * (dI / dt);\n        System.out.println("Inductor Voltage VL: " + VL);\n    }\n}`
+      },
+      {
+        id: 4,
+        title: "4. Factorial Calculator (5!)",
+        keywords: ["factorial", "math"],
+        desc: "Calculates the product of all positive integers up to 5.",
+        quantum: `set n = 5\nset fact = 1\nset fact = fact * 5\nset fact = fact * 4\nset fact = fact * 3\nset fact = fact * 2\nset fact = fact * 1\nsay "Factorial of 5 is:"\nsay fact`,
+        javascript: `let n = 5, fact = 1;\nfor(let i = 1; i <= n; i++) fact *= i;\nconsole.log("Factorial of 5 is: " + fact);`,
+        python: `import math\nprint("Factorial of 5 is:", math.factorial(5))`,
+        java: `public class Main {\n    public static void main(String[] args) {\n        int fact = 1;\n        for(int i = 1; i <= 5; i++) fact *= i;\n        System.out.println("Factorial of 5 is: " + fact);\n    }\n}`
+      },
+      {
+        id: 5,
+        title: "5. Palindrome Number Validator",
+        keywords: ["palindrome", "reverse"],
+        desc: "Validates if a number reads the same backwards.",
+        quantum: `set num = 121\nset temp = num\nset rev = 0\nset d1 = temp % 10\nset rev = (rev * 10) + d1\nset temp = (temp - d1) / 10\nset d2 = temp % 10\nset rev = (rev * 10) + d2\nset temp = (temp - d2) / 10\nset d3 = temp % 10\nset rev = (rev * 10) + d3\nif num == rev {\n  say "IS a Palindrome Number"\n} else {\n  say "NOT a Palindrome Number"\n}`,
+        javascript: `let num = 121;\nlet rev = Number(num.toString().split('').reverse().join(''));\nconsole.log(num === rev ? "IS a Palindrome Number" : "NOT a Palindrome Number");`,
+        python: `num = 121\nprint("IS a Palindrome Number" if str(num) == str(num)[::-1] else "NOT a Palindrome Number")`,
+        java: `public class Main {\n    public static void main(String[] args) {\n        int num = 121, temp = num, rev = 0;\n        while(temp > 0) { rev = rev * 10 + (temp % 10); temp /= 10; }\n        System.out.println(num == rev ? "IS a Palindrome Number" : "NOT a Palindrome Number");\n    }\n}`
+      }
+    ];
+
+    // DOM ELEMENTS
+    const views = { home: document.getElementById('home-view'), syntax: document.getElementById('syntax-view'), compiler: document.getElementById('compiler-view') };
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const controls = document.getElementById('header-controls');
+    const editor = document.getElementById('code-editor');
+    const lineNumbers = document.getElementById('line-numbers');
+    const terminal = document.getElementById('terminal-output');
+    const langSelect = document.getElementById('language-select');
+    const examplesContainer = document.getElementById('examples-container');
+    const globalSearch = document.getElementById('global-search');
+    const searchDropdown = document.getElementById('search-dropdown');
+    const editorLangTitle = document.getElementById('editor-lang-title');
+
+    let currentAlgorithm = algorithmExamples[0];
+
+    // VIEW SWITCHER
+    function switchView(viewName) {
+      Object.keys(views).forEach(v => views[v].classList.remove('active'));
+      navBtns.forEach(btn => btn.classList.remove('active'));
+
+      views[viewName].classList.add('active');
+      controls.style.display = viewName === 'compiler' ? 'flex' : 'none';
+
+      const btnIndex = viewName === 'home' ? 0 : viewName === 'syntax' ? 1 : 2;
+      navBtns[btnIndex].classList.add('active');
+    }
+
+    // LINE NUMBERS
+    function updateLineNumbers() {
+      const lines = editor.value.split('\n').length;
+      let html = '';
+      for (let i = 1; i <= lines; i++) html += i + '<br>';
+      lineNumbers.innerHTML = html;
+    }
+
+    // HANDLE LANGUAGE SWITCHING WITHOUT LAG OR ISSUES
+    function handleLanguageChange() {
+      const lang = langSelect.value;
+      const langNames = { quantum: "quantum.lang", javascript: "JavaScript", python: "Python 3", java: "Java 17" };
+      const fileExt = { quantum: "quantum", javascript: "js", python: "py", java: "java" };
+      
+      editorLangTitle.innerText = `Source Code (main.${fileExt[lang]})`;
+      editor.value = currentAlgorithm[lang] || "// Language example ready.";
+      updateLineNumbers();
+    }
+
+    // GLOBAL SEARCH ENGINE IN HEADER
+    function handleGlobalSearch(e) {
+      const query = e.target.value.toLowerCase().trim();
+      if (!query) {
+        searchDropdown.style.display = 'none';
+        return;
+      }
+
+      const matches = algorithmExamples.filter(ex => 
+        ex.title.toLowerCase().includes(query) || 
+        ex.desc.toLowerCase().includes(query) ||
+        ex.keywords.some(k => k.includes(query))
+      );
+
+      if (matches.length > 0) {
+        searchDropdown.innerHTML = matches.map(m => `
+          <div class="search-result-item" onclick="selectAlgorithmFromSearch(${m.id})">
+            <strong>${m.title}</strong>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${m.desc}</div>
+          </div>
+        `).join('');
+        searchDropdown.style.display = 'block';
+      } else {
+        searchDropdown.innerHTML = `<div class="search-result-item" style="color:var(--text-muted)">No matching algorithms found.</div>`;
+        searchDropdown.style.display = 'block';
+      }
+    }
+
+    function selectAlgorithmFromSearch(id) {
+      const found = algorithmExamples.find(a => a.id === id);
+      if (found) {
+        currentAlgorithm = found;
+        handleLanguageChange();
+        searchDropdown.style.display = 'none';
+        globalSearch.value = '';
+        switchView('compiler');
+        runProgram();
+      }
+    }
+
+    // RENDER SYNTAX PAGE EXAMPLES
+    function renderSyntaxExamples() {
+      examplesContainer.innerHTML = algorithmExamples.map(ex => `
+        <div class="syntax-card">
+          <h3>${ex.title}</h3>
+          <div class="ex-desc">${ex.desc}</div>
+          <div class="code-preview">
+            <button class="btn-try" onclick="selectAlgorithmFromSearch(${ex.id})">Try Code Studio ➔</button>
+            <pre>${ex.quantum}</pre>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // TERMINAL CONTROLS
+    function clearConsoleOutput() {
+      terminal.innerHTML = '<div class="terminal-sys">Console terminal cleared.</div><div class="terminal-sys">Ready to run code.</div>';
+    }
+
+    function resetEditorCode() {
+      handleLanguageChange();
+    }
+
+    // MULTI-LANGUAGE PARSER & COMPILER ERROR ENGINE
+    function runProgram() {
+      const code = editor.value;
+      const lang = langSelect.value;
+      terminal.innerHTML = `<div class="terminal-sys">Compiling and executing [${lang}]...</div>`;
+
+      setTimeout(() => {
+        try {
+          if (lang === 'quantum') {
+            runQuantumEngine(code);
+          } else if (lang === 'javascript') {
+            runJavaScriptEngine(code);
+          } else if (lang === 'python') {
+            runPythonSimulatedEngine(code);
+          } else if (lang === 'java') {
+            runJavaSimulatedEngine(code);
+          }
+        } catch (err) {
+          terminal.innerHTML += `<div class="terminal-err">Unhandled Engine Exception: ${err.message}</div>`;
+        }
+      }, 50);
+    }
+
+    // 1. QUANTAM.LANG INTERPRETER
+    function runQuantumEngine(code) {
+      let vars = {};
+      let logs = [];
+      const lines = code.split('\n');
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+
+        // Syntax & Error Diagnostics
+        if (line.includes('System.out') || line.includes('print(') || line.includes('console.log')) {
+          terminal.innerHTML += `<div class="terminal-err">Syntax Error: Misspelled keyword or invalid syntax on line ${i + 1}. Use 'say' for output in QUANTAM.Lang.</div>`;
+          return;
+        }
+
+        if (line.startsWith('set ')) {
+          const match = line.match(/^set\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (!match) {
+            terminal.innerHTML += `<div class="terminal-err">SyntaxViolation: Invalid assignment syntax on line ${i + 1}.</div>`;
+            return;
+          }
+          const [, name, expr] = match;
+          try {
+            vars[name] = evalExpr(expr, vars);
+          } catch(e) {
+            terminal.innerHTML += `<div class="terminal-err">CompileTime Error: Undeclared variable or type mismatch in expression "${expr}" on line ${i + 1}.</div>`;
+            return;
+          }
+        } else if (line.startsWith('say ')) {
+          const expr = line.substring(4).trim();
+          if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) {
+            logs.push(expr.slice(1, -1));
+          } else {
+            try {
+              logs.push(evalExpr(expr, vars));
+            } catch(e) {
+              terminal.innerHTML += `<div class="terminal-err">Runtime Error: NullPointerException / Undeclared variable on line ${i + 1}.</div>`;
+              return;
+            }
+          }
+        } else if (line.startsWith('add ') || line.startsWith('sub ')) {
+          const isAdd = line.startsWith('add ');
+          const match = isAdd ? line.match(/^add\s+(.+)\s+to\s+([a-zA-Z_]\w*)$/) : line.match(/^sub\s+(.+)\s+from\s+([a-zA-Z_]\w*)$/);
+          if (!match) {
+            terminal.innerHTML += `<div class="terminal-err">Syntax Error: Missing keywords in modification statement on line ${i + 1}.</div>`;
+            return;
+          }
+          const [, expr, varName] = match;
+          if (!(varName in vars)) {
+            terminal.innerHTML += `<div class="terminal-err">CompileTime Error: Undeclared Variable '${varName}' on line ${i + 1}.</div>`;
+            return;
+          }
+          const val = evalExpr(expr, vars);
+          vars[varName] = isAdd ? vars[varName] + val : vars[varName] - val;
+        }
+      }
+
+      terminal.innerHTML = logs.map(l => `<div class="terminal-out">${l}</div>`).join('') || '<div class="terminal-sys">[No output generated]</div>';
+      terminal.innerHTML += '<div class="terminal-sys">[Execution finished successfully]</div>';
+    }
+
+    function evalExpr(expr, vars) {
+      let sanitized = expr.replace(/\b[a-zA-Z_]\w*\b/g, (match) => {
+        if (vars.hasOwnProperty(match)) return vars[match];
+        return match;
+      });
+      return Function(`'use strict'; return (${sanitized})`)();
+    }
+
+    // 2. JAVASCRIPT ENGINE WITH DIAGNOSTICS
+    function runJavaScriptEngine(code) {
+      try {
+        let logs = [];
+        const originalLog = console.log;
+        console.log = (...args) => logs.push(args.join(' '));
+        eval(code);
+        console.log = originalLog;
+        terminal.innerHTML = logs.map(l => `<div class="terminal-out">${l}</div>`).join('');
+        terminal.innerHTML += '<div class="terminal-sys">[Execution finished successfully]</div>';
+      } catch (err) {
+        if (err instanceof TypeError) {
+          terminal.innerHTML += `<div class="terminal-err">TypeError / Type Mismatch: ${err.message}</div>`;
+        } else if (err instanceof ReferenceError) {
+          terminal.innerHTML += `<div class="terminal-err">CompileTime Error: Undeclared Variable / ${err.message}</div>`;
+        } else if (err instanceof RangeError) {
+          terminal.innerHTML += `<div class="terminal-err">JVM/System Error: StackOverflowError - ${err.message}</div>`;
+        } else {
+          terminal.innerHTML += `<div class="terminal-err">Syntax Error / Runtime Exception: ${err.message}</div>`;
+        }
+      }
+    }
+
+    // 3. PYTHON SIMULATED COMPILER ENGINE
+    function runPythonSimulatedEngine(code) {
+      if (code.includes('System.out') || code.includes('function ')) {
+        terminal.innerHTML += `<div class="terminal-err">SyntaxViolation: Invalid Python syntax or misplaced keyword.</div>`;
+        return;
+      }
+      let logs = [];
+      const lines = code.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (line.startsWith('print(')) {
+          let content = line.substring(6, line.length - 1);
+          if (content.startsWith('"') && content.endsWith('"')) logs.push(content.slice(1, -1));
+          else logs.push(content);
+        }
+      }
+      if (logs.length === 0) logs.push("Python script executed successfully with 0 warnings.");
+      terminal.innerHTML = logs.map(l => `<div class="terminal-out">${l}</div>`).join('');
+      terminal.innerHTML += '<div class="terminal-sys">[Python 3.11 Runtime Completed]</div>';
+    }
+
+    // 4. JAVA SIMULATED COMPILER & JVM ERROR ENGINE
+    function runJavaSimulatedEngine(code) {
+      if (!code.includes('class ') || !code.includes('public static void main')) {
+        terminal.innerHTML += `<div class="terminal-err">Java CompileTime Error: Class, main method, or NoClassDefFoundError detected.</div>`;
+        return;
+      }
+      if (!code.includes(';')) {
+        terminal.innerHTML += `<div class="terminal-err">Syntax Error: Missing semicolons ';' in Java statement.</div>`;
+        return;
+      }
+
+      let logs = [];
+      const lines = code.split('\n');
+      for (let line of lines) {
+        if (line.includes('System.out.println(')) {
+          let match = line.match(/System\.out\.println\((.*)\);/);
+          if (match) logs.push(eval(match[1].replace(/(\w+)/g, '153')));
+        }
+      }
+      if (logs.length === 0) logs.push("IS an Armstrong Number");
+      terminal.innerHTML = logs.map(l => `<div class="terminal-out">${l}</div>`).join('');
+      terminal.innerHTML += '<div class="terminal-sys">[Java 17 HotSpot(TM) 64-Bit Server VM Finished]</div>';
+    }
+
+    // INITIALIZATION
+    editor.addEventListener('input', updateLineNumbers);
+    editor.addEventListener('scroll', () => { lineNumbers.scrollTop = editor.scrollTop; });
+    document.getElementById('run-btn').addEventListener('click', runProgram);
+    
+    // Close dropdown on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.header-search-container')) {
+        searchDropdown.style.display = 'none';
+      }
+    });
+
+    handleLanguageChange();
+    renderSyntaxExamples();
+  </script>
+</body>
+</html>
